@@ -159,6 +159,11 @@
         return "\uFEFF" + [columns.map(esc).join(","), ...rows.map(r => columns.map(c => esc(r[c])).join(","))].join("\n") + "\n";
       }
 
+      function cleanNames(v) {
+        if (blank(v)) return "";
+        return [...new Set(String(v).split(",").map(n => n.replace(/\s+/g, " ").trim()).filter(Boolean))].join(", ");
+      }
+
       function cleanIsbn(v) { return blank(v) ? "" : String(v).trim().replace(/^="?(.*?)"?$/, "$1"); }
 
       function parseDate(v) {
@@ -229,7 +234,7 @@
         const [title, subTitle] = splitTitle(r["Title"], true);
         const [series, position] = goodreadsSeries(r["Title"]);
         const audio = str(r["Binding"]).toLowerCase() === "audiobook";
-        const extra = str(r["Additional Authors"]);
+        const extra = cleanNames(r["Additional Authors"]);
         const pages = num(r["Number of Pages"]);
         const rating = num(r["My Rating"]);
         let year = num(r["Original Publication Year"]);
@@ -242,11 +247,11 @@
           "Sub-Title": subTitle,
           "Series Title (Manual)": series,
           "Series Position": position,
-          "Author": str(r["Author"]).replace(/ {2,}/g, " "),
+          "Author": cleanNames(r["Author"]),
           "Contributors": audio ? "" : extra,
           "Audio Narrator": audio ? extra : "",
           "Series Title": series,
-          "Author (Manual)": str(r["Author"]).replace(/ {2,}/g, " "),
+          "Author (Manual)": cleanNames(r["Author"]),
           "Contributors (Manual)": audio ? "" : extra,
           "Audio Narrator (Manual)": audio ? extra : "",
           "ISBN": cleanIsbn(r["ISBN13"]) || cleanIsbn(r["ISBN"]),
@@ -295,7 +300,7 @@
             else if (!role.includes("editor")) others.push(name);
           } else others.push(entry);
         }
-        return [narrators.join(", "), others.join(", ")];
+        return [cleanNames(narrators.join(", ")), cleanNames(others.join(", "))];
       }
 
       function storygraphWarnings(v) {
@@ -323,10 +328,10 @@
           "Sub-Title": subTitle,
           "Series Title (Manual)": "",
           "Series Position": "",
-          "Author": str(r["Authors"]),
+          "Author": cleanNames(r["Authors"]),
           "Audio Narrator": narrators,
           "Contributors": contributors,
-          "Author (Manual)": str(r["Authors"]),
+          "Author (Manual)": cleanNames(r["Authors"]),
           "Audio Narrator (Manual)": narrators,
           "Contributors (Manual)": contributors,
           "ISBN": cleanIsbn(r["ISBN/UID"]),
@@ -371,6 +376,9 @@
         if (missing.length) throw new Error(`This does not look like a ${source === "goodreads" ? "Goodreads" : "StoryGraph"} export. Missing columns: ${missing.join(", ")}.`);
         const map = source === "goodreads" ? goodreads : storygraph;
         const rows = records.map(map);
+        const authors = new Set(rows.flatMap(r => r["Author"].split(",").map(n => n.trim()).filter(Boolean)));
+        const notAuthor = v => v.split(",").map(n => n.trim()).filter(n => n && !authors.has(n)).join(", ");
+        rows.forEach(r => { r["Contributors"] = notAuthor(r["Contributors (Manual)"]); r["Audio Narrator"] = notAuthor(r["Audio Narrator (Manual)"]); });
         return { rows, csv: toCsv(COLUMNS[source], rows) };
       }
 
