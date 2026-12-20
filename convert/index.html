@@ -111,7 +111,7 @@
       <li><strong>Export your books.</strong> Goodreads: My Books → Import/Export → Export Library. StoryGraph: Profile → Import/Export → Export your data.</li>
       <li><strong>Convert the file</strong> above. You get <code>library_merge_file.csv</code> in your downloads.</li>
       <li><strong>Merge it into Bookshelf.</strong> Open Bookshelf in Notion, click <strong>···</strong> in the top right, choose <strong>Merge with CSV</strong> and pick the file. Books are matched on Title, so books you already have are not duplicated.</li>
-      <li><strong>Tidy up.</strong> Open the Quick Edit view in Bookshelf. Authors, narrators, contributors, series and tags arrive as text in the "(Manual)" fields, ready for you to link to People, Series and Tags.</li>
+      <li><strong>Tidy up.</strong> Authors, narrators, contributors and series link themselves, and new people and series are created for you. Open the Quick Edit view in Bookshelf to sort your tags from "Tags (Manual)" into Genre, Sub-Genre and Topic.</li>
     </ol>
     <p class="note">StoryGraph exports do not include page counts, publication dates or series, so those fields stay empty. Goodreads exports do not include start dates.</p>
   </main>
@@ -242,6 +242,10 @@
           "Sub-Title": subTitle,
           "Series Title (Manual)": series,
           "Series Position": position,
+          "Author": str(r["Author"]).replace(/ {2,}/g, " "),
+          "Contributors": audio ? "" : extra,
+          "Audio Narrator": audio ? extra : "",
+          "Series Title": series,
           "Author (Manual)": str(r["Author"]).replace(/ {2,}/g, " "),
           "Contributors (Manual)": audio ? "" : extra,
           "Audio Narrator (Manual)": audio ? extra : "",
@@ -319,6 +323,9 @@
           "Sub-Title": subTitle,
           "Series Title (Manual)": "",
           "Series Position": "",
+          "Author": str(r["Authors"]),
+          "Audio Narrator": narrators,
+          "Contributors": contributors,
           "Author (Manual)": str(r["Authors"]),
           "Audio Narrator (Manual)": narrators,
           "Contributors (Manual)": contributors,
@@ -346,8 +353,8 @@
       }
 
       const COLUMNS = {
-        goodreads: ["Title", "Sub-Title", "Series Title (Manual)", "Series Position", "Author (Manual)", "Contributors (Manual)", "Audio Narrator (Manual)", "ISBN", "Rating Number", "Publisher", "Method", "Pages", "Hours (Audio)", "Publishing Date", "Date Finished", "Starting Date", "Date Added to Library", "Year", "Month", "Status", "Tags (Manual)", "Type", "One Sentence Review", "Own"],
-        storygraph: ["Title", "Sub-Title", "Series Title (Manual)", "Series Position", "Author (Manual)", "Audio Narrator (Manual)", "Contributors (Manual)", "ISBN", "Rating Number", "Publisher", "Method", "Pages", "Hours (Audio)", "Publishing Date", "Starting Date", "Date Finished", "Date Added to Library", "Year", "Month", "Status", "Tags (Manual)", "Type", "Moods", "Pace", "Content Warnings", "One Sentence Review", "Own"]
+        goodreads: ["Title", "Sub-Title", "Author", "Contributors", "Audio Narrator", "Series Title", "Series Title (Manual)", "Series Position", "Author (Manual)", "Contributors (Manual)", "Audio Narrator (Manual)", "ISBN", "Rating Number", "Publisher", "Method", "Pages", "Hours (Audio)", "Publishing Date", "Date Finished", "Starting Date", "Date Added to Library", "Year", "Month", "Status", "Tags (Manual)", "Type", "One Sentence Review", "Own"],
+        storygraph: ["Title", "Sub-Title", "Author", "Audio Narrator", "Contributors", "Series Title (Manual)", "Series Position", "Author (Manual)", "Audio Narrator (Manual)", "Contributors (Manual)", "ISBN", "Rating Number", "Publisher", "Method", "Pages", "Hours (Audio)", "Publishing Date", "Starting Date", "Date Finished", "Date Added to Library", "Year", "Month", "Status", "Tags (Manual)", "Type", "Moods", "Pace", "Content Warnings", "One Sentence Review", "Own"]
       };
 
       const REQUIRED = { goodreads: ["Title", "Author", "Exclusive Shelf"], storygraph: ["Title", "Authors", "Read Status"] };
